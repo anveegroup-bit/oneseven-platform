@@ -4,6 +4,8 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: { default: "oneSEVEN", template: "%s · oneSEVEN" },
   description: "oneSEVEN Technologies – AI-first business software",
+  // The app sits behind a login; keep it out of search engines.
+  robots: { index: false, follow: false },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

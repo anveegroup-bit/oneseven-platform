@@ -1,0 +1,42 @@
+# Render Blueprint for the oneSEVEN TEST server.
+# In Render: New → Blueprint → pick this GitHub repo → Apply.
+services:
+  - type: web
+    name: oneseven-test
+    runtime: node
+    region: singapore          # closest Render region to India
+    plan: starter              # needed for the persistent disk below
+    branch: main
+    buildCommand: npm ci && npx prisma generate && npm run build
+    startCommand: npm run start:prod
+    healthCheckPath: /api/health
+    autoDeploy: true           # every merge to main redeploys the test server
+    disk:
+      name: uploads
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: oneseven-test-db
+          property: connectionString
+      - key: UPLOAD_DIR
+        value: /var/data/uploads
+      - key: SEED_DEMO          # loads the demo organisation once, on first start
+        value: "1"
+      - key: NEXT_TELEMETRY_DISABLED
+        value: "1"
+      - key: SMTP_URL           # fill in later in the Render dashboard to send real email
+        sync: false
+      - key: MAIL_FROM
+        value: "oneSEVEN <no-reply@oneseventech.in>"
+
+databases:
+  - name: oneseven-test-db
+    region: singapore
+    plan: basic-256mb
+    databaseName: oneseven
+    user: oneseven
+    postgresMajorVersion: "16"
