@@ -2,7 +2,7 @@ import Link from "next/link";
 import { requireSession } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { OPEN_STAGES, payout } from "@/lib/capital";
-import { PageHeader, Stat, STAGES, StageBadge } from "@/components/ui";
+import { PageHeader, Stat, STAGES, StageBadge , OS } from "@/components/ui";
 import { date, dateTime, inr } from "@/lib/format";
 
 export const metadata = { title: "Capital" };
@@ -48,8 +48,9 @@ export default async function CapitalDashboard() {
   return (
     <>
       <PageHeader
-        title="Capital"
-        subtitle="Loan leads, lenders and partner payouts."
+        eyebrow={<><OS /> Capital</>}
+        title="Dashboard"
+        subtitle="Loan leads, lenders and partner payouts at a glance."
         actions={<Link href="/capital/leads/new" className="btn-primary">New lead</Link>}
       />
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -60,32 +61,32 @@ export default async function CapitalDashboard() {
       </div>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-2">
-        <section className="card p-5" aria-labelledby="stage-h">
-          <h2 id="stage-h" className="font-semibold">Leads by stage</h2>
+        <section className="card p-[22px]" aria-labelledby="stage-h">
+          <h2 id="stage-h" className="text-xl text-ink">Leads by stage</h2>
           <ul className="mt-4 space-y-3">
             {STAGES.map((st) => (
               <li key={st.key}>
                 <Link href={`/capital/leads?stage=${st.key}`} className="grid grid-cols-[110px_1fr_40px] items-center gap-3 text-sm hover:underline">
-                  <span className="text-slate-700">{st.label}</span>
-                  <span className="h-2.5 rounded-full bg-slate-100">
-                    <span className="block h-2.5 rounded-full bg-brand-500" style={{ width: `${(count(st.key) / maxStage) * 100}%` }} />
+                  <span className="text-ink-2">{st.label}</span>
+                  <span className="h-2 rounded-full bg-line">
+                    <span className="block h-2 rounded-full bg-focus" style={{ width: `${(count(st.key) / maxStage) * 100}%` }} />
                   </span>
-                  <span className="text-right font-medium">{count(st.key)}</span>
+                  <span className="text-right font-normal">{count(st.key)}</span>
                 </Link>
               </li>
             ))}
           </ul>
         </section>
 
-        <section className="card p-5" aria-labelledby="fu-h">
-          <h2 id="fu-h" className="font-semibold">Follow-ups due</h2>
+        <section className="card p-[22px]" aria-labelledby="fu-h">
+          <h2 id="fu-h" className="text-xl text-ink">Follow-ups due</h2>
           {followUps.length ? (
-            <ul className="mt-3 divide-y divide-slate-100">
+            <ul className="mt-3 divide-y divide-line">
               {followUps.map((l) => (
                 <li key={l.id} className="flex items-center justify-between gap-3 py-2.5">
                   <div>
-                    <Link href={`/capital/leads/${l.id}`} className="text-sm font-medium hover:underline">{l.applicantName}</Link>
-                    <p className={`text-xs ${l.nextFollowUpAt! < today ? "text-rose-700" : "text-slate-500"}`}>
+                    <Link href={`/capital/leads/${l.id}`} className="text-[15px] text-ink hover:text-link">{l.applicantName}</Link>
+                    <p className={`text-xs ${l.nextFollowUpAt! < today ? "text-bad" : "text-muted-2"}`}>
                       {l.nextFollowUpAt! < today ? "Overdue · " : "Today · "}{date(l.nextFollowUpAt)} · {inr(l.amountRequested, { compact: true })}
                     </p>
                   </div>
@@ -94,26 +95,26 @@ export default async function CapitalDashboard() {
               ))}
             </ul>
           ) : (
-            <p className="mt-3 text-sm text-slate-600">No follow-ups due today.</p>
+            <p className="mt-3 text-sm text-muted">No follow-ups due today.</p>
           )}
         </section>
       </div>
 
-      <section className="card mt-6 p-5" aria-labelledby="act-h">
-        <h2 id="act-h" className="font-semibold">Recent activity</h2>
+      <section className="card mt-6 p-[22px]" aria-labelledby="act-h">
+        <h2 id="act-h" className="text-xl text-ink">Recent activity</h2>
         {recent.length ? (
-          <ul className="mt-3 divide-y divide-slate-100">
+          <ul className="mt-3 divide-y divide-line">
             {recent.map((a) => (
               <li key={a.id} className="py-2.5 text-sm">
-                <Link href={`/capital/leads/${a.lead.id}`} className="font-medium hover:underline">{a.lead.applicantName}</Link>
-                <span className="text-slate-600"> · {a.text}</span>
-                <span className="block text-xs text-slate-500">{a.user?.name ?? "System"} · {dateTime(a.createdAt)}</span>
+                <Link href={`/capital/leads/${a.lead.id}`} className="text-ink hover:text-link">{a.lead.applicantName}</Link>
+                <span className="text-muted"> · {a.text}</span>
+                <span className="block text-xs text-muted-2">{a.user?.name ?? "System"} · {dateTime(a.createdAt)}</span>
               </li>
             ))}
           </ul>
         ) : (
-          <p className="mt-3 text-sm text-slate-600">
-            No activity yet. <Link href="/capital/leads/new" className="text-brand-600 hover:underline">Add your first lead</Link>.
+          <p className="mt-3 text-sm text-muted">
+            No activity yet. <Link href="/capital/leads/new" className="link">Add your first lead</Link>.
           </p>
         )}
       </section>

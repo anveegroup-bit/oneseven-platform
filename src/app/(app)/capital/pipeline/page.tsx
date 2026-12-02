@@ -3,7 +3,7 @@ import { requireSession } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { loanLabel, OPEN_STAGES } from "@/lib/capital";
 import { inr } from "@/lib/format";
-import { PageHeader, STAGES } from "@/components/ui";
+import { PageHeader, STAGES , OS } from "@/components/ui";
 
 export const metadata = { title: "Pipeline · Capital" };
 
@@ -23,9 +23,10 @@ export default async function Pipeline() {
   return (
     <>
       <PageHeader
+        eyebrow={<><OS /> Capital</>}
         title="Pipeline"
         subtitle="Open leads by stage, plus loans disbursed in the last 30 days."
-        crumbs={[{ href: "/capital", label: "Capital" }]}
+       
         actions={<Link href="/capital/leads/new" className="btn-primary">New lead</Link>}
       />
       <div className="flex gap-4 overflow-x-auto pb-4">
@@ -35,20 +36,20 @@ export default async function Pipeline() {
           return (
             <section key={c.key} className="w-64 shrink-0" aria-label={c.label}>
               <div className="mb-2 flex items-baseline justify-between px-1">
-                <h2 className="text-sm font-semibold">{c.label} <span className="font-normal text-slate-500">{items.length}</span></h2>
-                <span className="text-xs text-slate-500">{inr(total, { compact: true })}</span>
+                <h2 className="text-sm font-normal">{c.label} <span className="font-normal text-muted-2">{items.length}</span></h2>
+                <span className="text-xs text-muted-2">{inr(total, { compact: true })}</span>
               </div>
               <ul className="space-y-2">
                 {items.map((l) => (
                   <li key={l.id}>
-                    <Link href={`/capital/leads/${l.id}`} className="card block p-3 hover:border-brand-500">
-                      <p className="text-sm font-medium">{l.applicantName}</p>
-                      <p className="mt-0.5 text-xs text-slate-500">{loanLabel(l.loanType)}{l.lender ? ` · ${l.lender.name}` : ""}</p>
-                      <p className="mt-2 text-sm font-semibold">{inr(c.key === "DISBURSED" ? l.disbursedAmount : l.amountRequested, { compact: true })}</p>
+                    <Link href={`/capital/leads/${l.id}`} className="card card-hover block p-3.5">
+                      <p className="text-sm font-normal">{l.applicantName}</p>
+                      <p className="mt-0.5 text-xs text-muted-2">{loanLabel(l.loanType)}{l.lender ? ` · ${l.lender.name}` : ""}</p>
+                      <p className="mt-2 text-sm font-normal">{inr(c.key === "DISBURSED" ? l.disbursedAmount : l.amountRequested, { compact: true })}</p>
                     </Link>
                   </li>
                 ))}
-                {!items.length && <li className="rounded-xl border border-dashed border-slate-300 p-4 text-center text-xs text-slate-500">No leads</li>}
+                {!items.length && <li className="rounded-[14px] border border-dashed border-line-2 p-4 text-center text-xs text-muted-2">No leads</li>}
               </ul>
             </section>
           );

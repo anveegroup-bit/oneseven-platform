@@ -1,27 +1,53 @@
-import { Wordmark } from "@/components/ui";
+import { Logo, OS } from "@/components/ui";
+
+const CHIPS = ["AI assistant in every app", "Reads and fills documents", "Predicts risks and delays", "Answers in plain language"];
+
+function Spark() {
+  return (
+    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4C7DFF" strokeWidth="1.6" strokeLinejoin="round">
+      <path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z" />
+      <path d="M19 15l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z" />
+    </svg>
+  );
+}
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="grid min-h-full lg:grid-cols-2">
-      <aside className="hidden flex-col justify-between bg-navy-900 p-12 text-white lg:flex">
-        <Wordmark className="text-2xl" />
-        <div>
-          <p className="text-sm uppercase tracking-widest text-brand-500">17 apps · one login</p>
-          <h2 className="mt-3 max-w-md text-4xl font-light leading-tight">
-            AI-first software that works while you do.
-          </h2>
-          <p className="mt-4 max-w-md text-slate-300">
-            ERP, finance, sales, legal and HR on one connected platform.
-          </p>
+    <div className="flex min-h-screen flex-col">
+      <header className="border-b border-line bg-bg/90 backdrop-blur">
+        <div className="mx-auto flex max-w-[1200px] items-center px-6 py-3.5">
+          <Logo className="h-10" />
         </div>
-        <p className="text-sm text-slate-400">© {new Date().getFullYear()} oneSEVEN Technologies, Pune</p>
-      </aside>
-      <main className="flex items-center justify-center p-6">
-        <div className="w-full max-w-sm">
-          <Wordmark className="mb-8 block text-2xl text-navy-900 lg:hidden" />
-          {children}
+      </header>
+      <div className="flex-1 bg-soft">
+        <div className="mx-auto grid max-w-[1200px] items-center gap-14 px-6 py-14 lg:grid-cols-2 lg:py-20">
+          <section className="hidden flex-col items-start gap-5 lg:flex">
+            <p className="eyebrow"><OS /> AI</p>
+            <h1 className="text-[clamp(34px,4.2vw,52px)] leading-[1.1] tracking-[-0.5px] text-balance">
+              AI-first software that works while you do
+            </h1>
+            <p className="max-w-[520px] text-xl leading-relaxed text-muted">
+              17 apps for ERP, Finance, Sales, Legal and HR, with one login and an AI assistant that understands your business.
+            </p>
+            <ul className="mt-1 flex max-w-[560px] flex-wrap gap-2.5">
+              {CHIPS.map((c) => (
+                <li key={c} className="inline-flex items-center gap-2 rounded-full border border-line bg-[rgba(127,140,170,0.08)] px-3.5 py-2 text-[15px]">
+                  <Spark />{c}
+                </li>
+              ))}
+            </ul>
+          </section>
+          <main className="mx-auto w-full max-w-[440px] rounded-[18px] border border-line bg-card p-6 sm:p-8">
+            {children}
+          </main>
         </div>
-      </main>
+      </div>
+      <footer className="border-t border-line">
+        <div className="mx-auto flex max-w-[1200px] flex-wrap justify-between gap-2 px-6 py-5 text-sm text-muted-2">
+          <span>© {new Date().getFullYear()} <OS /> Technologies. All rights reserved.</span>
+          <span>Kothrud, Pune, Maharashtra, India</span>
+        </div>
+      </footer>
     </div>
   );
 }

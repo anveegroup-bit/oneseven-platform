@@ -4,7 +4,7 @@ import { requireSession } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { loanLabel } from "@/lib/capital";
 import { date, inr } from "@/lib/format";
-import { Empty, PageHeader, STAGES, StageBadge } from "@/components/ui";
+import { Empty, PageHeader, STAGES, StageBadge , OS } from "@/components/ui";
 
 export const metadata = { title: "Leads · Capital" };
 
@@ -55,12 +55,13 @@ export default async function Leads({
   return (
     <>
       <PageHeader
+        eyebrow={<><OS /> Capital</>}
         title="Leads"
         subtitle={`${total.toLocaleString("en-IN")} lead${total === 1 ? "" : "s"}`}
-        crumbs={[{ href: "/capital", label: "Capital" }]}
+       
         actions={<Link href="/capital/leads/new" className="btn-primary">New lead</Link>}
       />
-      <form className="card mb-4 flex flex-wrap items-end gap-3 p-4" role="search">
+      <form className="card mb-5 flex flex-wrap items-end gap-3 p-[18px]" role="search">
         <div className="min-w-48 flex-1">
           <label className="label" htmlFor="q">Search</label>
           <input className="input" id="q" name="q" defaultValue={q} placeholder="Name, phone, business or city" />
@@ -81,18 +82,18 @@ export default async function Leads({
       {leads.length ? (
         <div className="card overflow-x-auto">
           <table className="w-full min-w-[760px]">
-            <thead className="border-b border-slate-200 bg-slate-50">
+            <thead className="border-b border-line bg-soft">
               <tr>
                 <th className="th">Applicant</th><th className="th">Loan</th><th className="th text-right">Amount</th>
                 <th className="th">Stage</th><th className="th">Lender</th><th className="th">Owner</th><th className="th">Created</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-line">
               {leads.map((l) => (
-                <tr key={l.id} className="hover:bg-slate-50">
+                <tr key={l.id} className="hover:bg-soft">
                   <td className="td">
-                    <Link href={`/capital/leads/${l.id}`} className="font-medium text-slate-900 hover:underline">{l.applicantName}</Link>
-                    <span className="block text-xs text-slate-500">{[l.businessName, l.city].filter(Boolean).join(" · ") || l.phone}</span>
+                    <Link href={`/capital/leads/${l.id}`} className="text-ink hover:text-link">{l.applicantName}</Link>
+                    <span className="block text-xs text-muted-2">{[l.businessName, l.city].filter(Boolean).join(" · ") || l.phone}</span>
                   </td>
                   <td className="td">{loanLabel(l.loanType)}</td>
                   <td className="td text-right">{inr(l.amountRequested)}</td>
@@ -107,13 +108,13 @@ export default async function Leads({
         </div>
       ) : (
         <Empty title={q || stage ? "No leads match these filters." : "No leads yet."}>
-          <Link href="/capital/leads/new" className="text-brand-600 hover:underline">Add a lead</Link>
+          <Link href="/capital/leads/new" className="link">Add a lead</Link>
         </Empty>
       )}
 
       {pages > 1 && (
         <nav aria-label="Pages" className="mt-4 flex items-center justify-between text-sm">
-          <span className="text-slate-600">Page {page} of {pages}</span>
+          <span className="text-muted">Page {page} of {pages}</span>
           <div className="flex gap-2">
             {page > 1 && <Link className="btn-secondary" href={qs(page - 1)}>Previous</Link>}
             {page < pages && <Link className="btn-secondary" href={qs(page + 1)}>Next</Link>}

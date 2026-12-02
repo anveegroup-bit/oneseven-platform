@@ -15,14 +15,14 @@ export default async function ActivityLog() {
       <PageHeader title="Activity log" subtitle="The latest 200 changes made in your organisation." />
       <div className="card overflow-x-auto">
         <table className="w-full min-w-[560px]">
-          <thead className="border-b border-slate-200 bg-slate-50"><tr><th className="th">When</th><th className="th">Who</th><th className="th">Action</th><th className="th">Record</th></tr></thead>
-          <tbody className="divide-y divide-slate-100">
+          <thead className="border-b border-line bg-soft"><tr><th className="th">When</th><th className="th">Who</th><th className="th">Action</th><th className="th">Record</th></tr></thead>
+          <tbody className="divide-y divide-line">
             {logs.map((l) => (
               <tr key={l.id}>
                 <td className="td whitespace-nowrap">{dateTime(l.createdAt)}</td>
                 <td className="td">{who(l.userId)}</td>
                 <td className="td font-mono text-xs">{l.action}</td>
-                <td className="td text-xs text-slate-600">{l.entity}{l.entityId ? ` · ${l.entityId.slice(-8)}` : ""}</td>
+                <td className="td text-xs text-muted">{l.entity}{l.entityId ? ` · ${l.entityId.slice(-8)}` : ""}</td>
               </tr>
             ))}
           </tbody>

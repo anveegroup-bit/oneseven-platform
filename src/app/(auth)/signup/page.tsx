@@ -9,8 +9,8 @@ export default function SignupPage() {
   const [state, action, pending] = useFormAction(signup);
   return (
     <>
-      <h1 className="text-2xl font-semibold">Create your account</h1>
-      <p className="mt-1 text-sm text-slate-600">Start with a free trial of oneSEVEN Capital.</p>
+      <h1 className="text-[30px] leading-tight">Create your account</h1>
+      <p className="mt-1.5 text-base text-muted">Start with a free trial of oneSEVEN Capital.</p>
       <form onSubmit={action} className="mt-6 space-y-4">
         <FormError message={state?.error} />
         <div>
@@ -32,12 +32,12 @@ export default function SignupPage() {
         <div>
           <label className="label" htmlFor="password">Password</label>
           <input className="input" id="password" name="password" type="password" autoComplete="new-password" minLength={8} required />
-          <p className="mt-1 text-xs text-slate-500">At least 8 characters.</p>
+          <p className="mt-1 text-xs text-muted-2">At least 8 characters.</p>
         </div>
         <button className="btn-primary w-full" disabled={pending}>{pending ? "Creating account…" : "Create account"}</button>
       </form>
-      <p className="mt-6 text-sm text-slate-600">
-        Already have an account? <Link className="font-medium text-brand-600 hover:underline" href="/login">Sign in</Link>
+      <p className="mt-6 text-sm text-muted">
+        Already have an account? <Link className="link" href="/login">Sign in</Link>
       </p>
     </>
   );

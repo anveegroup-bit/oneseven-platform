@@ -2,7 +2,7 @@ import Link from "next/link";
 import { requireSession } from "@/lib/auth";
 import { APPS } from "@/lib/apps";
 import { AppCard } from "@/components/app-card";
-import { PageHeader } from "@/components/ui";
+import { OS, PageHeader } from "@/components/ui";
 
 export const metadata = { title: "Home" };
 
@@ -10,25 +10,33 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
   const s = await requireSession();
   const { denied } = await searchParams;
   const mine = APPS.filter((a) => s.appKeys.includes(a.key));
+  const next = APPS.filter((a) => !s.appKeys.includes(a.key)).slice(0, 3);
   return (
     <>
-      <PageHeader title={`Hello, ${s.user.name.split(" ")[0]}`} subtitle={`You're signed in to ${s.org.name}.`} />
+      <PageHeader eyebrow={s.org.name} title={`Hello, ${s.user.name.split(" ")[0]}`} subtitle="Pick up where you left off." />
       {denied && (
-        <p role="alert" className="mb-6 rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-900">
+        <p role="alert" className="mb-6 rounded-[10px] border border-amber-300/30 bg-amber-400/10 px-4 py-3 text-[15px] text-amber-200">
           Your role doesn&apos;t have access to that page. Ask an owner or admin if you need it.
         </p>
       )}
-      <h2 className="mb-3 text-lg font-semibold">Your apps</h2>
+      <h2 className="mb-5 text-[28px]">Your apps</h2>
       {mine.length ? (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(260px,1fr))] gap-5">
           {mine.map((a) => <AppCard key={a.key} app={a} subscribed />)}
         </div>
       ) : (
-        <p className="text-sm text-slate-600">No apps yet. <Link className="text-brand-600 hover:underline" href="/apps">Browse all apps</Link>.</p>
+        <p className="text-muted">No apps yet. <Link className="link" href="/apps">Browse all apps</Link>.</p>
       )}
-      <p className="mt-8 text-sm text-slate-600">
-        16 more oneSEVEN apps are on the way. <Link className="font-medium text-brand-600 hover:underline" href="/apps">See all apps</Link>
-      </p>
+
+      <section className="mt-12 rounded-2xl bg-soft p-8" aria-labelledby="more-h">
+        <div className="mb-6 flex flex-wrap items-baseline justify-between gap-3">
+          <h2 id="more-h" className="text-[23px]">More from <OS /></h2>
+          <Link href="/apps" className="link">See all 17 apps →</Link>
+        </div>
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(260px,1fr))] gap-5">
+          {next.map((a) => <AppCard key={a.key} app={a} subscribed={false} />)}
+        </div>
+      </section>
     </>
   );
 }

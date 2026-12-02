@@ -1,80 +1,120 @@
+/* eslint-disable @next/next/no-img-element */
 import Link from "next/link";
 import type { LeadStage } from "@prisma/client";
+import { appIcon } from "@/lib/apps";
 
-export function Wordmark({ className = "" }: { className?: string }) {
+/** Full oneSEVEN Technologies logo (white), as in the website header. */
+export function Logo({ className = "h-9" }: { className?: string }) {
+  return <img src="/brand/logo-white.png" alt="oneSEVEN Technologies" className={`block w-auto ${className}`} />;
+}
+
+/** oneSEVEN set in text, with the website's lighter, larger "one". */
+export function OS() {
+  return <span className="os"><span className="o">one</span>SEVEN</span>;
+}
+
+/** App lockup from the website: icon + oneSEVEN wordmark + app name. */
+export function AppLockup({ appKey, name, size = "md" }: { appKey: string; name: string; size?: "sm" | "md" | "lg" }) {
+  const s = {
+    sm: { ic: "h-[34px] w-[32px]", word: "h-[13px]", name: "text-[16px]" },
+    md: { ic: "h-[58px] w-[55px]", word: "h-[19px]", name: "text-[21px]" },
+    lg: { ic: "h-[74px] w-[70px]", word: "h-[24px]", name: "text-[26px]" },
+  }[size];
   return (
-    <span className={`os-wordmark ${className}`}>
-      <span className="o">one</span>SEVEN
+    <span className="flex items-center gap-3 text-ink">
+      <img src={appIcon(appKey)} alt="" className={`${s.ic} flex-none drop-shadow-[0_8px_14px_rgba(0,0,0,0.45)]`} />
+      <span className="flex min-w-0 flex-col gap-1">
+        <img src="/brand/word-white.png" alt="oneSEVEN" className={`${s.word} w-auto self-start`} />
+        <span className={`${s.name} leading-tight font-light whitespace-nowrap`}>{name}</span>
+      </span>
     </span>
   );
 }
 
 export function PageHeader({
-  title, subtitle, actions, crumbs,
+  title, subtitle, actions, crumbs, eyebrow,
 }: {
   title: string;
   subtitle?: string;
   actions?: React.ReactNode;
   crumbs?: { href: string; label: string }[];
+  eyebrow?: React.ReactNode;
 }) {
   return (
-    <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+    <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
       <div>
         {crumbs && (
-          <nav aria-label="Breadcrumb" className="mb-1 text-sm text-slate-500">
+          <nav aria-label="Breadcrumb" className="mb-2 text-sm text-muted">
             {crumbs.map((c) => (
               <span key={c.href}>
-                <Link className="hover:text-slate-800 hover:underline" href={c.href}>{c.label}</Link>
-                <span aria-hidden="true"> / </span>
+                <Link className="hover:text-ink" href={c.href}>{c.label}</Link>
+                <span aria-hidden="true" className="px-1.5 text-muted-2">/</span>
               </span>
             ))}
           </nav>
         )}
-        <h1 className="text-2xl font-semibold text-slate-900">{title}</h1>
-        {subtitle && <p className="mt-1 text-sm text-slate-600">{subtitle}</p>}
+        {eyebrow && <p className="eyebrow mb-2">{eyebrow}</p>}
+        <h1 className="text-[clamp(28px,3.2vw,40px)] leading-[1.15] tracking-[-0.3px] text-ink">{title}</h1>
+        {subtitle && <p className="mt-2 text-[17px] text-muted">{subtitle}</p>}
       </div>
-      {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
+      {actions && <div className="flex flex-wrap items-center gap-3">{actions}</div>}
     </div>
   );
 }
 
 export function Stat({ label, value, hint }: { label: string; value: string; hint?: string }) {
   return (
-    <div className="card p-5">
-      <p className="text-sm text-slate-600">{label}</p>
-      <p className="mt-2 text-2xl font-semibold text-slate-900">{value}</p>
-      {hint && <p className="mt-1 text-xs text-slate-500">{hint}</p>}
+    <div className="card p-[22px]">
+      <p className="text-[15px] text-muted">{label}</p>
+      <p className="mt-2 text-[34px] leading-none font-light text-ink">{value}</p>
+      {hint && <p className="mt-2 text-sm text-muted-2">{hint}</p>}
     </div>
   );
 }
 
-export const STAGES: { key: LeadStage; label: string; cls: string }[] = [
-  { key: "NEW", label: "New", cls: "bg-slate-100 text-slate-700" },
-  { key: "CONTACTED", label: "Contacted", cls: "bg-sky-100 text-sky-800" },
-  { key: "DOCS_PENDING", label: "Docs pending", cls: "bg-amber-100 text-amber-800" },
-  { key: "LOGGED_IN", label: "Logged in", cls: "bg-indigo-100 text-indigo-800" },
-  { key: "SANCTIONED", label: "Sanctioned", cls: "bg-teal-100 text-teal-800" },
-  { key: "DISBURSED", label: "Disbursed", cls: "bg-emerald-100 text-emerald-800" },
-  { key: "REJECTED", label: "Rejected", cls: "bg-rose-100 text-rose-800" },
+export const STAGES: { key: LeadStage; label: string; dot: string }[] = [
+  { key: "NEW", label: "New", dot: "#9AA7BC" },
+  { key: "CONTACTED", label: "Contacted", dot: "#82A8FF" },
+  { key: "DOCS_PENDING", label: "Docs pending", dot: "#F5B544" },
+  { key: "LOGGED_IN", label: "Logged in", dot: "#A78BFA" },
+  { key: "SANCTIONED", label: "Sanctioned", dot: "#2DD4BF" },
+  { key: "DISBURSED", label: "Disbursed", dot: "#4FD1A5" },
+  { key: "REJECTED", label: "Rejected", dot: "#FF9A8A" },
 ];
 
 export const stageInfo = (s: LeadStage) => STAGES.find((x) => x.key === s)!;
 
+/** Chip in the style of the website's AI chips, with a coloured status dot. */
 export function StageBadge({ stage }: { stage: LeadStage }) {
   const s = stageInfo(stage);
-  return <span className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium ${s.cls}`}>{s.label}</span>;
+  return (
+    <span className="inline-flex items-center gap-2 rounded-full border border-line bg-[rgba(127,140,170,0.08)] px-3 py-1 text-[13px] whitespace-nowrap text-ink">
+      <i aria-hidden="true" className="h-2 w-2 rounded-full" style={{ background: s.dot }} />
+      {s.label}
+    </span>
+  );
 }
 
 export function Empty({ title, children }: { title: string; children?: React.ReactNode }) {
   return (
-    <div className="card flex flex-col items-center gap-2 px-6 py-12 text-center">
-      <p className="font-medium text-slate-800">{title}</p>
-      {children && <div className="text-sm text-slate-600">{children}</div>}
+    <div className="card flex flex-col items-center gap-2 px-6 py-14 text-center">
+      <p className="text-lg text-ink">{title}</p>
+      {children && <div className="text-[15px] text-muted">{children}</div>}
     </div>
   );
 }
 
 export function FormError({ message }: { message?: string | null }) {
   if (!message) return null;
-  return <p role="alert" className="rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-800">{message}</p>;
+  return <p role="alert" className="rounded-[10px] border border-bad/30 bg-bad/10 px-3.5 py-2.5 text-[15px] text-bad">{message}</p>;
+}
+
+/** Section card title row. */
+export function CardTitle({ id, children, right }: { id?: string; children: React.ReactNode; right?: React.ReactNode }) {
+  return (
+    <div className="flex items-baseline justify-between gap-3">
+      <h2 id={id} className="text-xl text-ink">{children}</h2>
+      {right && <span className="text-sm text-muted">{right}</span>}
+    </div>
+  );
 }

@@ -3,7 +3,7 @@ import { requireSession } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { payout } from "@/lib/capital";
 import { date, inr } from "@/lib/format";
-import { Empty, PageHeader, Stat } from "@/components/ui";
+import { Empty, PageHeader, Stat , OS } from "@/components/ui";
 
 export const metadata = { title: "Payouts · Capital" };
 
@@ -30,9 +30,10 @@ export default async function Payouts({ searchParams }: { searchParams: Promise<
   return (
     <>
       <PageHeader
+        eyebrow={<><OS /> Capital</>}
         title="Payouts"
         subtitle={`Commission from lenders and payouts to partners · ${label}`}
-        crumbs={[{ href: "/capital", label: "Capital" }]}
+       
         actions={<><Link className="btn-secondary" href={shift(-1)}>Previous month</Link><Link className="btn-secondary" href={shift(1)}>Next month</Link></>}
       />
       <div className="mb-6 grid gap-4 sm:grid-cols-3">
@@ -43,20 +44,20 @@ export default async function Payouts({ searchParams }: { searchParams: Promise<
       {rows.length ? (
         <div className="card overflow-x-auto">
           <table className="w-full min-w-[760px]">
-            <thead className="border-b border-slate-200 bg-slate-50">
+            <thead className="border-b border-line bg-soft">
               <tr><th className="th">Applicant</th><th className="th">Disbursed on</th><th className="th">Lender</th><th className="th">Partner</th><th className="th text-right">Amount</th><th className="th text-right">From lender</th><th className="th text-right">To partner</th><th className="th text-right">Net</th></tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-line">
               {rows.map(({ l, p }) => (
                 <tr key={l.id}>
-                  <td className="td"><Link className="font-medium hover:underline" href={`/capital/leads/${l.id}`}>{l.applicantName}</Link></td>
+                  <td className="td"><Link className="text-ink hover:text-link" href={`/capital/leads/${l.id}`}>{l.applicantName}</Link></td>
                   <td className="td">{date(l.disbursedAt)}</td>
                   <td className="td">{l.lender?.name ?? "—"}</td>
                   <td className="td">{l.partner?.name ?? "—"}</td>
                   <td className="td text-right">{inr(l.disbursedAmount)}</td>
                   <td className="td text-right">{inr(p.gross)}</td>
                   <td className="td text-right">{inr(p.partner)}</td>
-                  <td className="td text-right font-medium">{inr(p.net)}</td>
+                  <td className="td text-right font-normal">{inr(p.net)}</td>
                 </tr>
               ))}
             </tbody>
@@ -65,7 +66,7 @@ export default async function Payouts({ searchParams }: { searchParams: Promise<
       ) : (
         <Empty title={`No loans disbursed in ${label}.`} />
       )}
-      <p className="mt-3 text-xs text-slate-500">Payouts are calculated as a percentage of the disbursed amount, using each lender&apos;s and partner&apos;s current rate. Amounts exclude GST.</p>
+      <p className="mt-3 text-xs text-muted-2">Payouts are calculated as a percentage of the disbursed amount, using each lender&apos;s and partner&apos;s current rate. Amounts exclude GST.</p>
     </>
   );
 }

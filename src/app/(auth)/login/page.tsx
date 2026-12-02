@@ -9,8 +9,8 @@ export default function LoginPage() {
   const [state, action, pending] = useFormAction(login);
   return (
     <>
-      <h1 className="text-2xl font-semibold">Sign in</h1>
-      <p className="mt-1 text-sm text-slate-600">Welcome back to oneSEVEN.</p>
+      <h1 className="text-[30px] leading-tight">Sign in</h1>
+      <p className="mt-1.5 text-base text-muted">Welcome back to oneSEVEN.</p>
       <form onSubmit={action} className="mt-6 space-y-4">
         <FormError message={state?.error} />
         <div>
@@ -23,8 +23,8 @@ export default function LoginPage() {
         </div>
         <button className="btn-primary w-full" disabled={pending}>{pending ? "Signing in…" : "Sign in"}</button>
       </form>
-      <p className="mt-6 text-sm text-slate-600">
-        New to oneSEVEN? <Link className="font-medium text-brand-600 hover:underline" href="/signup">Create an account</Link>
+      <p className="mt-6 text-sm text-muted">
+        New to oneSEVEN? <Link className="link" href="/signup">Create an account</Link>
       </p>
     </>
   );

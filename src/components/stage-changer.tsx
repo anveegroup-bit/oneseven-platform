@@ -16,7 +16,7 @@ export function StageChanger({
 }) {
   const [state, formAction, pending] = useFormAction(action);
   const [stage, setStage] = useState<LeadStage | "">(next[0] ?? "");
-  if (!next.length) return <p className="text-sm text-slate-600">This lead is closed.</p>;
+  if (!next.length) return <p className="text-sm text-muted">This lead is closed.</p>;
   return (
     <form onSubmit={formAction} className="space-y-3">
       <FormError message={state?.error} />

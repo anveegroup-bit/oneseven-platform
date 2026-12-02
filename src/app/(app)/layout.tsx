@@ -9,6 +9,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     ...(s.appKeys.includes("capital")
       ? [{
           title: "Capital",
+          icon: "/icons/capital.svg",
           items: [
             { href: "/capital", label: "Dashboard" },
             { href: "/capital/leads", label: "Leads" },
@@ -30,8 +31,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   return (
     <div className="min-h-full lg:flex">
       <Sidebar groups={groups} orgName={s.org.name} userName={s.user.name} role={s.role} logoutAction={logout} />
-      <main className="min-w-0 flex-1 px-4 py-6 sm:px-8 lg:py-8">
-        <div className="mx-auto max-w-7xl">{children}</div>
+      <main className="min-w-0 flex-1 px-4 py-7 sm:px-8 lg:px-10 lg:py-10">
+        <div className="mx-auto max-w-[1200px]">{children}</div>
       </main>
     </div>
   );

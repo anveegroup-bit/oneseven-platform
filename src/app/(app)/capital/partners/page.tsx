@@ -2,7 +2,7 @@ import { canManage, requireSession } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { inr } from "@/lib/format";
 import { ActionForm } from "@/components/action-form";
-import { Empty, PageHeader } from "@/components/ui";
+import { Empty, PageHeader , OS } from "@/components/ui";
 import { createPartner, toggleActive } from "../actions";
 
 export const metadata = { title: "Partners · Capital" };
@@ -17,31 +17,31 @@ export default async function Partners() {
   const manage = canManage(s.role);
   return (
     <>
-      <PageHeader title="Partners" subtitle="Sub-DSAs, connectors and referral partners who bring you leads." crumbs={[{ href: "/capital", label: "Capital" }]} />
+      <PageHeader eyebrow={<><OS /> Capital</>} title="Partners" subtitle="Sub-DSAs, connectors and referral partners who bring you leads." />
       <div className={`grid gap-6 ${manage ? "lg:grid-cols-[1fr_340px]" : ""}`}>
         {partners.length ? (
           <div className="card overflow-x-auto">
             <table className="w-full min-w-[600px]">
-              <thead className="border-b border-slate-200 bg-slate-50">
+              <thead className="border-b border-line bg-soft">
                 <tr><th className="th">Partner</th><th className="th text-right">Payout</th><th className="th text-right">Leads</th><th className="th text-right">Disbursed</th><th className="th"><span className="sr-only">Actions</span></th></tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-line">
                 {partners.map((p) => {
                   const disb = p.leads.filter((l) => l.stage === "DISBURSED");
                   return (
                     <tr key={p.id} className={p.active ? "" : "opacity-60"}>
                       <td className="td">
-                        <span className="font-medium">{p.name}</span>
-                        <span className="block text-xs text-slate-500">{[p.city, p.phone, p.email].filter(Boolean).join(" · ") || "—"}</span>
+                        <span className="font-normal">{p.name}</span>
+                        <span className="block text-xs text-muted-2">{[p.city, p.phone, p.email].filter(Boolean).join(" · ") || "—"}</span>
                       </td>
                       <td className="td text-right">{Number(p.payoutPercent)}%</td>
                       <td className="td text-right">{p.leads.length}</td>
-                      <td className="td text-right">{inr(disb.reduce((n, l) => n + Number(l.disbursedAmount ?? 0), 0), { compact: true })} <span className="text-xs text-slate-500">({disb.length})</span></td>
+                      <td className="td text-right">{inr(disb.reduce((n, l) => n + Number(l.disbursedAmount ?? 0), 0), { compact: true })} <span className="text-xs text-muted-2">({disb.length})</span></td>
                       <td className="td text-right">
                         {manage && (
                           <form action={toggleActive}>
                             <input type="hidden" name="id" value={p.id} /><input type="hidden" name="kind" value="partner" />
-                            <button className="text-sm text-brand-600 hover:underline">{p.active ? "Deactivate" : "Activate"}</button>
+                            <button className="text-sm link">{p.active ? "Deactivate" : "Activate"}</button>
                           </form>
                         )}
                       </td>
@@ -55,8 +55,8 @@ export default async function Partners() {
           <Empty title="No partners yet.">Add sub-DSAs and connectors to track who brings each lead.</Empty>
         )}
         {manage && (
-          <section className="card p-5" aria-labelledby="add-h">
-            <h2 id="add-h" className="mb-3 font-semibold">Add partner</h2>
+          <section className="card p-[22px]" aria-labelledby="add-h">
+            <h2 id="add-h" className="mb-3 text-xl text-ink">Add partner</h2>
             <ActionForm action={createPartner} className="space-y-3">
               <div><label className="label" htmlFor="name">Name *</label><input className="input" id="name" name="name" required /></div>
               <div className="grid grid-cols-2 gap-3">

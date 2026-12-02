@@ -28,15 +28,15 @@ export default async function Team() {
       <div className={`grid gap-6 ${admin ? "lg:grid-cols-[1fr_340px]" : ""}`}>
         <div className="card overflow-x-auto">
           <table className="w-full min-w-[560px]">
-            <thead className="border-b border-slate-200 bg-slate-50">
+            <thead className="border-b border-line bg-soft">
               <tr><th className="th">Name</th><th className="th">Role</th><th className="th">Joined</th><th className="th"><span className="sr-only">Actions</span></th></tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-line">
               {members.map((m) => {
                 const locked = !admin || m.role === "OWNER" || m.userId === s.user.id;
                 return (
                   <tr key={m.id}>
-                    <td className="td"><span className="font-medium">{m.user.name}</span><span className="block text-xs text-slate-500">{m.user.email}</span></td>
+                    <td className="td"><span className="font-normal">{m.user.name}</span><span className="block text-xs text-muted-2">{m.user.email}</span></td>
                     <td className="td">
                       {locked ? (
                         <span>{m.role.charAt(0) + m.role.slice(1).toLowerCase()}</span>
@@ -56,7 +56,7 @@ export default async function Team() {
                       {!locked && (
                         <form action={removeMember}>
                           <input type="hidden" name="membershipId" value={m.id} />
-                          <button className="text-sm text-rose-700 hover:underline">Remove</button>
+                          <button className="cursor-pointer text-sm text-bad hover:underline">Remove</button>
                         </form>
                       )}
                     </td>
@@ -67,8 +67,8 @@ export default async function Team() {
           </table>
         </div>
         {admin && (
-          <section className="card p-5" aria-labelledby="add-h">
-            <h2 id="add-h" className="mb-3 font-semibold">Add a person</h2>
+          <section className="card p-[22px]" aria-labelledby="add-h">
+            <h2 id="add-h" className="mb-3 text-xl text-ink">Add a person</h2>
             <ActionForm action={addMember} className="space-y-3">
               <div><label className="label" htmlFor="name">Name</label><input className="input" id="name" name="name" required /></div>
               <div><label className="label" htmlFor="email">Email</label><input className="input" id="email" name="email" type="email" required /></div>
@@ -81,7 +81,7 @@ export default async function Team() {
               <div>
                 <label className="label" htmlFor="password">Temporary password</label>
                 <input className="input" id="password" name="password" type="text" minLength={8} required autoComplete="off" />
-                <p className="mt-1 text-xs text-slate-500">Share it with them privately. Email invites come later.</p>
+                <p className="mt-1 text-xs text-muted-2">Share it with them privately. Email invites come later.</p>
               </div>
               <button className="btn-primary w-full">Add person</button>
             </ActionForm>

@@ -9,6 +9,9 @@ export type AppDef = {
   wave: number;
 };
 
+/** App icon from the website (public/icons). My Finance uses the "micro-finance" artwork. */
+export const appIcon = (key: string) => `/icons/${key === "my-finance" ? "micro-finance" : key}.svg`;
+
 export const APPS: AppDef[] = [
   { key: "capital", name: "Capital", category: "Finance", description: "Loan DSA workflows, leads, lenders and partner payouts.", href: "/capital", ready: true, wave: 2 },
   { key: "billing", name: "Billing", category: "Sales", description: "Quotations, GST invoices, recurring billing and reminders.", href: "/apps/billing", ready: false, wave: 1 },
