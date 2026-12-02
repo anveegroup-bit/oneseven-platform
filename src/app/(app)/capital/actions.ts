@@ -236,3 +236,55 @@ export async function toggleActive(fd: FormData) {
     revalidatePath("/capital/partners");
   }
 }
+
+// ───────────── Document files ─────────────
+
+export async function uploadDocFile(_: ActionState, fd: FormData): Promise<ActionState> {
+  const { randomUUID } = await import("node:crypto");
+  const { putObject } = await import("@/lib/storage");
+  const { MAX_UPLOAD_BYTES, cleanFilename, detectType } = await import("@/lib/files");
+  const { DOC_LABELS } = await import("@/lib/capital");
+  try {
+    const s = await ctx();
+    const docId = String(fd.get("docId"));
+    const file = fd.get("file");
+    if (!(file instanceof File) || file.size === 0) return { error: "Choose a file to upload." };
+    if (file.size > MAX_UPLOAD_BYTES) return { error: "Files can be up to 10 MB." };
+    const doc = await db.leadDocument.findFirst({ where: { id: docId, lead: { organizationId: s.org.id } } });
+    if (!doc) return { error: "Document not found." };
+    const buf = Buffer.from(await file.arrayBuffer());
+    const type = detectType(buf);
+    if (!type) return { error: "Upload a PDF, JPG, PNG or WebP file." };
+    const key = `${s.org.id}/${doc.leadId}/${randomUUID()}.${type.ext}`;
+    await putObject(key, buf);
+    const filename = cleanFilename(file.name, type.ext);
+    await db.$transaction([
+      db.documentFile.create({
+        data: { organizationId: s.org.id, documentId: doc.id, filename, mimeType: type.mime, size: buf.length, storageKey: key, uploadedById: s.user.id },
+      }),
+      ...(doc.status === "PENDING" ? [db.leadDocument.update({ where: { id: doc.id }, data: { status: "RECEIVED" } })] : []),
+      db.leadActivity.create({
+        data: { leadId: doc.leadId, userId: s.user.id, kind: "note", text: `Uploaded ${DOC_LABELS[doc.kind] ?? doc.kind}: ${filename}` },
+      }),
+    ]);
+    await audit(s, "document.upload", "lead", doc.leadId, { kind: doc.kind, filename });
+    revalidatePath(`/capital/leads/${doc.leadId}`);
+    return { ok: Date.now() };
+  } catch (e) {
+    return fail(e);
+  }
+}
+
+export async function deleteDocFile(fd: FormData) {
+  const { deleteObject } = await import("@/lib/storage");
+  const s = await ctx();
+  const id = String(fd.get("fileId"));
+  const f = await db.documentFile.findFirst({ where: { id, organizationId: s.org.id }, include: { document: true } });
+  if (!f) return;
+  if (f.uploadedById !== s.user.id && !canManage(s.role)) throw new Error("Only the uploader or a manager can delete this file.");
+  await db.documentFile.delete({ where: { id } });
+  await deleteObject(f.storageKey);
+  await db.leadActivity.create({ data: { leadId: f.document.leadId, userId: s.user.id, kind: "note", text: `Deleted file ${f.filename}` } });
+  await audit(s, "document.delete", "lead", f.document.leadId, { filename: f.filename });
+  revalidatePath(`/capital/leads/${f.document.leadId}`);
+}

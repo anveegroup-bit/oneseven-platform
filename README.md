@@ -3,7 +3,9 @@
 One multi-tenant platform for all 17 oneSEVEN apps. This first release contains:
 
 - **Core:** sign-up and sign-in, organisations, team members and roles (Owner, Admin, Manager, Agent, Viewer), app subscriptions, an audit log, and the "All apps" catalogue.
-- **oneSEVEN Capital:** loan DSA workflow, with leads, a pipeline board, a document checklist for each loan type, stage changes (New → Contacted → Docs pending → Logged in → Sanctioned → Disbursed / Rejected), notes and calls, lenders, sub-DSA partners, and monthly commission payouts.
+- **Sign-in options:** password, a 6-digit code sent by email, and "forgot password" reset links. Failed sign-ins are rate limited.
+- **Team:** invite people by email (the link works for 7 days), resend or revoke invites, change roles, and change your own name and password.
+- **oneSEVEN Capital:** loan DSA workflow, with leads, a pipeline board, a document checklist for each loan type, stage changes (New → Contacted → Docs pending → Logged in → Sanctioned → Disbursed / Rejected), file uploads for each checklist document (PDF, JPG, PNG or WebP, up to 10 MB, type checked from the file contents), notes and calls, lenders, sub-DSA partners, and monthly commission payouts.
 
 The other 16 apps appear in the catalogue as "Coming in wave N" and will be added on this same core.
 
@@ -24,6 +26,26 @@ npm run dev                   # http://localhost:3000
 ```
 
 Demo login after seeding: `demo@oneseven.local` / `demo12345`. The demo also has a manager (`priya@oneseven.local`) and an agent (`rahul@oneseven.local`), each with the same password.
+
+## Settings (`.env`)
+
+| Variable | What it does |
+| --- | --- |
+| `DATABASE_URL` | PostgreSQL connection |
+| `APP_URL` | Public address used in email links, e.g. `https://app.oneseventech.in` |
+| `SMTP_URL` | SMTP server for real email, e.g. `smtps://user:pass@smtp.example.com:465`. If empty, emails are not sent: they are printed to the server log and saved in the `OutboundEmail` table, which is handy in development |
+| `MAIL_FROM` | Sender name and address |
+| `UPLOAD_DIR` | Folder for uploaded documents (default `./uploads`) |
+
+## Tests
+
+With the app running on port 3000, no `SMTP_URL`, and the demo data seeded (`npm run db:seed`):
+
+```bash
+npm run test:e2e
+```
+
+This drives a real browser through 46 checks: leads and payouts, uploads (including blocking another organisation from downloading files), invites, password reset, email codes and rate limits.
 
 ## Project layout
 
@@ -48,5 +70,8 @@ src/app/(app)/settings/     team and activity log
 ## Production checklist (not done yet)
 
 - Host in an Indian region (for example AWS ap-south-1), using managed Postgres with daily backups.
-- Add email invites and password reset (needs an email provider), plus OTP or two-factor sign-in.
-- Add rate limiting on login, file uploads for lead documents (S3-compatible storage), and an external VAPT.
+- Set `SMTP_URL` to a transactional email provider (for example Amazon SES Mumbai, Zoho ZeptoMail or SendGrid).
+- Move document storage to S3-compatible storage with encryption (replace `src/lib/storage.ts`; keys already look like S3 object keys), and back it up.
+- Move the in-memory rate limiter (`src/lib/rate-limit.ts`) to Redis if you run more than one server.
+- SMS codes need a DLT-registered SMS provider; email codes work today.
+- An external VAPT before customer data goes in.

@@ -3,7 +3,7 @@
 import { startTransition, useActionState, useEffect, useRef } from "react";
 import { FormError } from "./ui";
 
-export type ActionState = { error?: string; ok?: number } | undefined;
+export type ActionState = { error?: string; ok?: number; info?: string } | undefined;
 
 /**
  * Like useActionState, but submits via onSubmit so React does NOT clear the fields

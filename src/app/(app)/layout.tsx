@@ -23,6 +23,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     {
       title: "Settings",
       items: [
+        { href: "/settings/profile", label: "Your profile" },
         { href: "/settings/team", label: "Team" },
         ...(canAdmin(s.role) ? [{ href: "/settings/activity", label: "Activity log" }] : []),
       ],

@@ -8,6 +8,10 @@ const db = new PrismaClient();
 async function main() {
   const email = "demo@oneseven.local";
   const existing = await db.user.findUnique({ where: { email } });
+  if (existing && process.env.SEED_IF_MISSING === "1") {
+    console.log("Demo data already present, skipping.");
+    return;
+  }
   if (existing) {
     const m = await db.membership.findFirst({ where: { userId: existing.id } });
     if (m) await db.organization.delete({ where: { id: m.organizationId } });
