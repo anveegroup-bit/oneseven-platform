@@ -19,9 +19,9 @@ export default async function Lenders() {
   return (
     <>
       <PageHeader eyebrow={<><OS /> Capital</>} title="Lenders" subtitle="Banks and NBFCs you place loans with." />
-      <div className={`grid gap-6 ${manage ? "lg:grid-cols-[1fr_340px]" : ""}`}>
+      <div className={`grid grid-cols-1 gap-6 ${manage ? "lg:grid-cols-[1fr_340px]" : ""}`}>
         {lenders.length ? (
-          <div className="card overflow-x-auto">
+          <div className="card relative overflow-x-auto">
             <table className="w-full min-w-[640px]">
               <thead className="border-b border-line bg-soft">
                 <tr><th className="th">Lender</th><th className="th">Products</th><th className="th text-right">Payout</th><th className="th text-right">Leads</th><th className="th text-right">Disbursed</th><th className="th"><span className="sr-only">Actions</span></th></tr>

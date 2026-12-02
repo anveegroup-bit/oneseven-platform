@@ -13,7 +13,7 @@ export default async function ActivityLog() {
   return (
     <>
       <PageHeader title="Activity log" subtitle="The latest 200 changes made in your organisation." />
-      <div className="card overflow-x-auto">
+      <div className="card relative overflow-x-auto">
         <table className="w-full min-w-[560px]">
           <thead className="border-b border-line bg-soft"><tr><th className="th">When</th><th className="th">Who</th><th className="th">Action</th><th className="th">Record</th></tr></thead>
           <tbody className="divide-y divide-line">

@@ -18,9 +18,9 @@ export default async function Partners() {
   return (
     <>
       <PageHeader eyebrow={<><OS /> Capital</>} title="Partners" subtitle="Sub-DSAs, connectors and referral partners who bring you leads." />
-      <div className={`grid gap-6 ${manage ? "lg:grid-cols-[1fr_340px]" : ""}`}>
+      <div className={`grid grid-cols-1 gap-6 ${manage ? "lg:grid-cols-[1fr_340px]" : ""}`}>
         {partners.length ? (
-          <div className="card overflow-x-auto">
+          <div className="card relative overflow-x-auto">
             <table className="w-full min-w-[600px]">
               <thead className="border-b border-line bg-soft">
                 <tr><th className="th">Partner</th><th className="th text-right">Payout</th><th className="th text-right">Leads</th><th className="th text-right">Disbursed</th><th className="th"><span className="sr-only">Actions</span></th></tr>

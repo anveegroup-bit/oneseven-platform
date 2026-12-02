@@ -26,9 +26,9 @@ export default async function Team() {
   return (
     <>
       <PageHeader eyebrow="Settings" title="Team" subtitle={`People who can sign in to ${s.org.name}.`} />
-      <div className={`grid gap-6 ${admin ? "lg:grid-cols-[1fr_340px]" : ""}`}>
-        <div className="space-y-6">
-          <div className="card overflow-x-auto">
+      <div className={`grid grid-cols-1 gap-6 ${admin ? "lg:grid-cols-[1fr_340px]" : ""}`}>
+        <div className="min-w-0 space-y-6">
+          <div className="card relative overflow-x-auto">
             <table className="w-full min-w-[560px]">
               <thead className="border-b border-line bg-soft">
                 <tr><th className="th">Name</th><th className="th">Role</th><th className="th">Joined</th><th className="th"><span className="sr-only">Actions</span></th></tr>
@@ -68,7 +68,7 @@ export default async function Team() {
           </div>
 
           {admin && invites.length > 0 && (
-            <section className="card overflow-x-auto" aria-labelledby="inv-h">
+            <section className="card relative overflow-x-auto" aria-labelledby="inv-h">
               <h2 id="inv-h" className="px-[22px] pt-5 pb-3 text-xl">Pending invitations</h2>
               <table className="w-full min-w-[560px]">
                 <thead className="border-y border-line bg-soft">

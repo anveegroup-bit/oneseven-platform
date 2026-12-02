@@ -92,8 +92,15 @@ const ok = (c, m) => { if (!c) throw new Error('FAIL: ' + m); console.log('PASS:
   await mp.goto(B + '/login'); await mp.fill('#email', 'demo@oneseven.local'); await mp.fill('#password', 'demo12345');
   await mp.click('button:has-text("Sign in")'); await mp.waitForURL('**/home');
   await mp.goto(B + '/capital');
-  const sw = await mp.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-  ok(sw <= 0, 'no horizontal scroll on phone');
+  const wide = [];
+  for (const u of ['/home', '/apps', '/capital', '/capital/leads', '/capital/leads/new', leadUrl.replace(B, ''), '/capital/pipeline',
+    '/capital/lenders', '/capital/partners', '/capital/payouts', '/settings/profile', '/settings/team', '/settings/activity']) {
+    await mp.goto(B + u);
+    const over = await mp.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    if (over > 0) wide.push(`${u} (+${over}px)`);
+  }
+  await mp.goto(B + '/capital');
+  ok(wide.length === 0, 'no sideways scrolling on any phone screen' + (wide.length ? ': ' + wide.join(', ') : ''));
   await mp.screenshot({ path: SHOTS + '/08-mobile-dashboard.png', fullPage: true });
 
   ok(errors.length === 0, 'no browser errors' + (errors.length ? ': ' + errors.join('; ') : ''));

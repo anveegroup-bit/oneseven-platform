@@ -29,12 +29,13 @@ export default async function Pipeline() {
        
         actions={<Link href="/capital/leads/new" className="btn-primary">New lead</Link>}
       />
-      <div className="flex gap-4 overflow-x-auto pb-4">
+      <p className="mb-3 text-sm text-muted-2 sm:hidden">Swipe sideways to see every stage.</p>
+      <div className="-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-4 sm:mx-0 sm:px-0">
         {cols.map((c) => {
           const items = leads.filter((l) => l.stage === c.key);
           const total = items.reduce((n, l) => n + Number((c.key === "DISBURSED" ? l.disbursedAmount : l.amountRequested) ?? 0), 0);
           return (
-            <section key={c.key} className="w-64 shrink-0" aria-label={c.label}>
+            <section key={c.key} className="w-[78vw] max-w-72 shrink-0 snap-start sm:w-64" aria-label={c.label}>
               <div className="mb-2 flex items-baseline justify-between px-1">
                 <h2 className="text-sm font-normal">{c.label} <span className="font-normal text-muted-2">{items.length}</span></h2>
                 <span className="text-xs text-muted-2">{inr(total, { compact: true })}</span>

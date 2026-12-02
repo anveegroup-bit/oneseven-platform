@@ -47,11 +47,11 @@ export default async function LeadDetail({ params }: { params: Promise<{ id: str
         actions={<StageBadge stage={lead.stage} />}
       />
 
-      <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
-        <div className="space-y-6">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_320px]">
+        <div className="min-w-0 space-y-6">
           <section className="card p-[22px]" aria-labelledby="sum-h">
             <h2 id="sum-h" className="text-xl text-ink">Summary</h2>
-            <dl className="mt-4 grid gap-x-6 gap-y-3 text-sm sm:grid-cols-3">
+            <dl className="mt-4 grid grid-cols-2 gap-x-6 gap-y-3 text-sm sm:grid-cols-3">
               {[
                 ["Phone", lead.phone],
                 ["Email", lead.email],
@@ -176,7 +176,7 @@ export default async function LeadDetail({ params }: { params: Promise<{ id: str
           </section>
         </div>
 
-        <aside className="space-y-6">
+        <aside className="order-first space-y-6 lg:order-last">
           {editable && (
             <section className="card p-[22px]" aria-labelledby="stage-h">
               <h2 id="stage-h" className="mb-3 text-xl text-ink">Stage</h2>
