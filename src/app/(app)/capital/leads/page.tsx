@@ -80,7 +80,30 @@ export default async function Leads({
       </form>
 
       {leads.length ? (
-        <div className="card overflow-x-auto">
+        <>
+        <ul className="space-y-3 sm:hidden" aria-label="Leads">
+          {leads.map((l) => (
+            <li key={l.id}>
+              <Link href={`/capital/leads/${l.id}`} className="card card-hover block p-4">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="truncate text-[17px] text-ink">{l.applicantName}</p>
+                    <p className="truncate text-sm text-muted-2">{[l.businessName, l.city].filter(Boolean).join(" · ") || l.phone}</p>
+                  </div>
+                  <StageBadge stage={l.stage} />
+                </div>
+                <div className="mt-3 flex items-end justify-between gap-3">
+                  <div className="text-sm text-muted">
+                    <p>{loanLabel(l.loanType)}{l.lender ? ` · ${l.lender.name}` : ""}</p>
+                    <p className="text-muted-2">{l.assignedTo?.name ?? "Unassigned"} · {date(l.createdAt)}</p>
+                  </div>
+                  <p className="text-xl font-light text-ink">{inr(l.amountRequested, { compact: true })}</p>
+                </div>
+              </Link>
+            </li>
+          ))}
+        </ul>
+        <div className="card relative hidden overflow-x-auto sm:block">
           <table className="w-full min-w-[760px]">
             <thead className="border-b border-line bg-soft">
               <tr>
@@ -106,6 +129,7 @@ export default async function Leads({
             </tbody>
           </table>
         </div>
+        </>
       ) : (
         <Empty title={q || stage ? "No leads match these filters." : "No leads yet."}>
           <Link href="/capital/leads/new" className="link">Add a lead</Link>

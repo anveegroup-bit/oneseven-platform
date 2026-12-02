@@ -42,7 +42,23 @@ export default async function Payouts({ searchParams }: { searchParams: Promise<
         <Stat label="Net commission" value={inr(sum("net"))} />
       </div>
       {rows.length ? (
-        <div className="card overflow-x-auto">
+        <>
+        <ul className="space-y-3 sm:hidden" aria-label="Disbursed loans">
+          {rows.map(({ l, p }) => (
+            <li key={l.id} className="card p-4">
+              <div className="flex items-baseline justify-between gap-3">
+                <Link className="truncate text-[17px] text-ink hover:text-link" href={`/capital/leads/${l.id}`}>{l.applicantName}</Link>
+                <span className="text-xl font-light text-ink">{inr(p.net)}</span>
+              </div>
+              <p className="text-sm text-muted-2">{inr(l.disbursedAmount)} disbursed on {date(l.disbursedAt)}</p>
+              <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-1 text-sm">
+                <dt className="text-muted">From {l.lender?.name ?? "lender"}</dt><dd className="text-right text-ink-2">{inr(p.gross)}</dd>
+                <dt className="text-muted">To {l.partner?.name ?? "partner"}</dt><dd className="text-right text-ink-2">−{inr(p.partner)}</dd>
+              </dl>
+            </li>
+          ))}
+        </ul>
+        <div className="card relative hidden overflow-x-auto sm:block">
           <table className="w-full min-w-[760px]">
             <thead className="border-b border-line bg-soft">
               <tr><th className="th">Applicant</th><th className="th">Disbursed on</th><th className="th">Lender</th><th className="th">Partner</th><th className="th text-right">Amount</th><th className="th text-right">From lender</th><th className="th text-right">To partner</th><th className="th text-right">Net</th></tr>
@@ -63,6 +79,7 @@ export default async function Payouts({ searchParams }: { searchParams: Promise<
             </tbody>
           </table>
         </div>
+        </>
       ) : (
         <Empty title={`No loans disbursed in ${label}.`} />
       )}
