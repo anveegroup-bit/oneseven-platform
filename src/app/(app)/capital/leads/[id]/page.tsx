@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { canEdit, requireSession } from "@/lib/auth";
+import { canEdit, canManage, requireSession } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { leadFormOptions } from "@/lib/capital-data";
 import { DOC_LABELS, loanLabel, NEXT_STAGES, payout } from "@/lib/capital";
@@ -7,8 +7,10 @@ import { date, dateTime, inr } from "@/lib/format";
 import { ActionForm } from "@/components/action-form";
 import { LeadFields } from "@/components/lead-fields";
 import { StageChanger } from "@/components/stage-changer";
+import { DocUpload } from "@/components/doc-upload";
+import { humanSize } from "@/lib/files";
 import { PageHeader, StageBadge , OS } from "@/components/ui";
-import { addNote, changeStage, setDocStatus, updateLead } from "../../actions";
+import { addNote, changeStage, deleteDocFile, setDocStatus, updateLead, uploadDocFile } from "../../actions";
 
 const DOC_STATUS = [
   { key: "PENDING", label: "Pending", cls: "text-muted" },
@@ -25,7 +27,7 @@ export default async function LeadDetail({ params }: { params: Promise<{ id: str
       lender: true,
       partner: true,
       assignedTo: { select: { name: true } },
-      documents: { orderBy: { kind: "asc" } },
+      documents: { orderBy: { kind: "asc" }, include: { files: { orderBy: { createdAt: "asc" }, include: { uploadedBy: { select: { name: true } } } } } },
       activities: { orderBy: { createdAt: "desc" }, include: { user: { select: { name: true } } } },
     },
   });
@@ -91,11 +93,14 @@ export default async function LeadDetail({ params }: { params: Promise<{ id: str
               <span className="text-sm text-muted">{verified} of {lead.documents.length} verified</span>
             </div>
             <ul className="mt-3 divide-y divide-line">
-              {lead.documents.map((d) => (
-                <li key={d.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5">
-                  <span className="text-sm">{DOC_LABELS[d.kind] ?? d.kind}</span>
+              {lead.documents.map((d) => {
+                const label = DOC_LABELS[d.kind] ?? d.kind;
+                return (
+                <li key={d.id} className="py-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-[15px] text-ink">{label}</span>
                   {editable ? (
-                    <form action={setDocStatus} className="flex gap-1" aria-label={`Status of ${DOC_LABELS[d.kind] ?? d.kind}`}>
+                    <form action={setDocStatus} className="flex gap-1" aria-label={`Status of ${label}`}>
                       <input type="hidden" name="docId" value={d.id} />
                       {DOC_STATUS.map((st) => (
                         <button
@@ -116,8 +121,31 @@ export default async function LeadDetail({ params }: { params: Promise<{ id: str
                       {DOC_STATUS.find((x) => x.key === d.status)!.label}
                     </span>
                   )}
+                  </div>
+                  {d.files.length > 0 && (
+                    <ul className="mt-2 space-y-1.5" aria-label={`Files for ${label}`}>
+                      {d.files.map((f) => (
+                        <li key={f.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg bg-soft px-3 py-2 text-[13px]">
+                          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#82A8FF" strokeWidth="1.6" strokeLinejoin="round"><path d="M6 3h8l4 4v14H6z" /><path d="M14 3v4h4" /></svg>
+                          <a href={`/api/files/${f.id}`} target="_blank" rel="noopener" className="link max-w-[260px] truncate">{f.filename}</a>
+                          <span className="text-muted-2">{humanSize(f.size)} · {f.uploadedBy?.name ?? "Unknown"} · {date(f.createdAt)}</span>
+                          <span className="ml-auto flex gap-3">
+                            <a href={`/api/files/${f.id}?download=1`} className="link">Download</a>
+                            {editable && (canManage(s.role) || f.uploadedById === s.user.id) && (
+                              <form action={deleteDocFile}>
+                                <input type="hidden" name="fileId" value={f.id} />
+                                <button className="cursor-pointer text-bad hover:underline" aria-label={`Delete ${f.filename}`}>Delete</button>
+                              </form>
+                            )}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                  {editable && <div className="mt-2"><DocUpload docId={d.id} label={label} action={uploadDocFile} /></div>}
                 </li>
-              ))}
+                );
+              })}
             </ul>
           </section>
 
