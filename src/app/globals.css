@@ -86,3 +86,10 @@ strong, b { font-weight: 400; }
 @utility link {
   @apply text-link hover:text-[#b3c9ff];
 }
+
+/* Printing an invoice: only the paper sheet, on white. */
+@media print {
+  body { background: #fff !important; }
+  .no-print, #sidebar, [data-sidebar] { display: none !important; }
+  main { padding: 0 !important; }
+}

@@ -33,6 +33,15 @@ model Organization {
   invites       Invite[]
   files         DocumentFile[]
 
+  // Billing & Payments
+  billingProfile  BillingProfile?
+  customers       Customer[]
+  items           Item[]
+  billDocs        BillDoc[]
+  payments        Payment[]
+  paymentRequests PaymentRequest[]
+  counters        Counter[]
+
   // Capital
   lenders  Lender[]
   partners Partner[]
@@ -315,4 +324,201 @@ model OutboundEmail {
   createdAt DateTime @default(now())
 
   @@index([to, createdAt])
+}
+
+// ─────────────────────── Billing & Payments ─────────────────────
+// Money is stored as Decimal(14,2) rupees; all maths is done in integer paise (src/lib/gst.ts).
+
+model BillingProfile {
+  organizationId String       @id
+  legalName      String
+  gstin          String?
+  stateCode      String // 2-digit GST state code, e.g. "27" Maharashtra
+  address        String?
+  city           String?
+  pincode        String?
+  email          String?
+  phone          String?
+  invoicePrefix  String       @default("INV")
+  quotePrefix    String       @default("QT")
+  upiId          String? // e.g. business@okhdfcbank, used for UPI QR codes
+  bankName       String?
+  bankAccount    String?
+  bankIfsc       String?
+  terms          String?
+  updatedAt      DateTime     @updatedAt
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+}
+
+/// Sequential numbers per organisation, series and financial year (e.g. INV 2026-27).
+model Counter {
+  organizationId String
+  series         String
+  next           Int          @default(1)
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@id([organizationId, series])
+}
+
+model Customer {
+  id             String           @id @default(cuid())
+  organizationId String
+  name           String
+  gstin          String?
+  stateCode      String?
+  email          String?
+  phone          String?
+  address        String?
+  city           String?
+  createdAt      DateTime         @default(now())
+  organization   Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  docs           BillDoc[]
+  requests       PaymentRequest[]
+
+  @@index([organizationId, name])
+}
+
+model Item {
+  id             String       @id @default(cuid())
+  organizationId String
+  name           String
+  hsnSac         String?
+  unit           String       @default("Nos")
+  rate           Decimal      @db.Decimal(14, 2)
+  gstRate        Decimal      @default(18) @db.Decimal(5, 2)
+  active         Boolean      @default(true)
+  createdAt      DateTime     @default(now())
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, name])
+}
+
+enum BillDocType {
+  QUOTE
+  INVOICE
+}
+
+enum BillStatus {
+  DRAFT
+  ISSUED
+  PARTIAL
+  PAID
+  ACCEPTED // quotes
+  CONVERTED // quotes turned into invoices
+  CANCELLED
+}
+
+model BillDoc {
+  id              String       @id @default(cuid())
+  organizationId  String
+  type            BillDocType
+  number          String? // assigned when issued
+  status          BillStatus   @default(DRAFT)
+  customerId      String
+  issueDate       DateTime
+  dueDate         DateTime?
+  placeOfSupply   String // GST state code
+  interState      Boolean
+  subtotal        Decimal      @db.Decimal(14, 2)
+  cgst            Decimal      @db.Decimal(14, 2)
+  sgst            Decimal      @db.Decimal(14, 2)
+  igst            Decimal      @db.Decimal(14, 2)
+  roundOff        Decimal      @default(0) @db.Decimal(14, 2)
+  total           Decimal      @db.Decimal(14, 2)
+  amountPaid      Decimal      @default(0) @db.Decimal(14, 2)
+  notes           String?
+  payToken        String?      @unique
+  sourceQuoteId   String?
+  lastReminderAt  DateTime?
+  createdById     String?
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+  organization    Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  customer        Customer     @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  lines           BillLine[]
+  payments        Payment[]
+
+  @@unique([organizationId, number])
+  @@index([organizationId, type, status])
+  @@index([organizationId, issueDate])
+}
+
+model BillLine {
+  id          String  @id @default(cuid())
+  docId       String
+  position    Int
+  description String
+  hsnSac      String?
+  qty         Decimal @db.Decimal(12, 3)
+  unit        String  @default("Nos")
+  rate        Decimal @db.Decimal(14, 2)
+  discountPct Decimal @default(0) @db.Decimal(5, 2)
+  gstRate     Decimal @db.Decimal(5, 2)
+  taxable     Decimal @db.Decimal(14, 2)
+  tax         Decimal @db.Decimal(14, 2)
+  amount      Decimal @db.Decimal(14, 2)
+  doc         BillDoc @relation(fields: [docId], references: [id], onDelete: Cascade)
+}
+
+enum PaymentMethod {
+  UPI
+  BANK_TRANSFER
+  CASH
+  CHEQUE
+  CARD
+  OTHER
+}
+
+enum PaymentStatus {
+  PENDING // submitted by the customer, waiting for staff to confirm
+  CONFIRMED
+  REJECTED
+}
+
+model Payment {
+  id                  String          @id @default(cuid())
+  organizationId      String
+  docId               String?
+  requestId           String?
+  amount              Decimal         @db.Decimal(14, 2)
+  method              PaymentMethod   @default(UPI)
+  reference           String? // UTR / cheque number
+  paidOn              DateTime
+  status              PaymentStatus   @default(CONFIRMED)
+  submittedByCustomer Boolean         @default(false)
+  payerName           String?
+  note                String?
+  recordedById        String?
+  reviewedById        String?
+  createdAt           DateTime        @default(now())
+  organization        Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  doc                 BillDoc?        @relation(fields: [docId], references: [id], onDelete: SetNull)
+  request             PaymentRequest? @relation(fields: [requestId], references: [id], onDelete: SetNull)
+
+  @@index([organizationId, status, paidOn])
+}
+
+enum RequestStatus {
+  OPEN
+  PAID
+  CANCELLED
+}
+
+model PaymentRequest {
+  id             String        @id @default(cuid())
+  organizationId String
+  customerId     String?
+  payerName      String
+  payerEmail     String?
+  amount         Decimal       @db.Decimal(14, 2)
+  purpose        String
+  token          String        @unique
+  status         RequestStatus @default(OPEN)
+  createdById    String?
+  createdAt      DateTime      @default(now())
+  organization   Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  customer       Customer?     @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  payments       Payment[]
+
+  @@index([organizationId, status])
 }

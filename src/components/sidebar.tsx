@@ -21,10 +21,10 @@ export function Sidebar({
   const path = usePathname();
   const [open, setOpen] = useState(false);
   const isActive = (href: string) =>
-    href === "/capital" ? path === href : path === href || path.startsWith(href + "/");
+    ["/capital", "/billing", "/payments"].includes(href) ? path === href : path === href || path.startsWith(href + "/");
 
   return (
-    <div className="shrink-0 border-line bg-navy lg:w-[264px] lg:border-r">
+    <div data-sidebar className="shrink-0 border-line bg-navy lg:w-[264px] lg:border-r">
       <div className="flex items-center justify-between border-b border-line px-5 py-3.5 lg:hidden">
         <Logo className="h-8" />
         <button

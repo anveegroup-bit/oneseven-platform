@@ -14,8 +14,8 @@ export const appIcon = (key: string) => `/icons/${key === "my-finance" ? "micro-
 
 export const APPS: AppDef[] = [
   { key: "capital", name: "Capital", category: "Finance", description: "Loan DSA workflows, leads, lenders and partner payouts.", href: "/capital", ready: true, wave: 2 },
-  { key: "billing", name: "Billing", category: "Sales", description: "Quotations, GST invoices, recurring billing and reminders.", href: "/apps/billing", ready: false, wave: 1 },
-  { key: "payments", name: "Payments", category: "Finance", description: "UPI AutoPay, payment links and collection tracking.", href: "/apps/payments", ready: false, wave: 1 },
+  { key: "billing", name: "Billing", category: "Sales", description: "Quotations, GST invoices, payment reminders and sales reports.", href: "/billing", ready: true, wave: 1 },
+  { key: "payments", name: "Payments", category: "Finance", description: "UPI payment links and QR codes, payment confirmations and collections.", href: "/payments", ready: true, wave: 1 },
   { key: "crm", name: "CRM", category: "Sales", description: "Leads, pipelines, follow-ups and sales dashboards.", href: "/apps/crm", ready: false, wave: 2 },
   { key: "my-school", name: "My School", category: "ERP", description: "Admissions, fees, attendance and parent communication.", href: "/apps/my-school", ready: false, wave: 2 },
   { key: "accounts", name: "Accounts", category: "Finance", description: "GST invoicing, ledgers, bank reconciliation and reports.", href: "/apps/accounts", ready: false, wave: 2 },

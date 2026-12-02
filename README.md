@@ -7,7 +7,10 @@ One multi-tenant platform for all 17 oneSEVEN apps. This first release contains:
 - **Team:** invite people by email (the link works for 7 days), resend or revoke invites, change roles, and change your own name and password.
 - **oneSEVEN Capital:** loan DSA workflow, with leads, a pipeline board, a document checklist for each loan type, stage changes (New → Contacted → Docs pending → Logged in → Sanctioned → Disbursed / Rejected), file uploads for each checklist document (PDF, JPG, PNG or WebP, up to 10 MB, type checked from the file contents), notes and calls, lenders, sub-DSA partners, and monthly commission payouts.
 
-The other 16 apps appear in the catalogue as "Coming in wave N" and will be added on this same core.
+- **oneSEVEN Billing:** customers, items with HSN/SAC and GST rates, quotations and GST invoices (CGST + SGST or IGST from the place of supply, amounts in words, numbering per financial year such as INV/2026-27/0001), printable invoices, quote-to-invoice conversion, recording payments, emailing invoices and reminders, and a dashboard with money owed by age and GST by rate.
+- **oneSEVEN Payments:** a payment page for every invoice with a UPI QR code and bank details, payment requests without an invoice, customers reporting their UTR, staff confirming payments against the bank statement, and a collections dashboard.
+
+The other 14 apps appear in the catalogue as "Coming in wave N" and will be added on this same core.
 
 ## Stack
 
@@ -45,7 +48,9 @@ With the app running on port 3000, no `SMTP_URL`, and the demo data seeded (`npm
 npm run test:e2e
 ```
 
-This drives a real browser through 46 checks: leads and payouts, uploads (including blocking another organisation from downloading files), invites, password reset, email codes and rate limits.
+This drives a real browser through 82 checks: Capital leads and payouts, uploads, invites, password reset, email codes, rate limits, and Billing and Payments (GST maths, numbering, payment links, UTR reporting and confirmation, permissions, phone layouts).
+
+`npm run test:unit` checks the GST and money calculations: tax splits, rounding, financial years, amounts in words, GSTIN check digits and UPI links.
 
 ## Project layout
 

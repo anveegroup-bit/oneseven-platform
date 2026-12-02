@@ -20,6 +20,30 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           ],
         }]
       : []),
+    ...(s.appKeys.includes("billing")
+      ? [{
+          title: "Billing",
+          icon: "/icons/billing.svg",
+          items: [
+            { href: "/billing", label: "Dashboard" },
+            { href: "/billing/invoices", label: "Invoices" },
+            { href: "/billing/quotes", label: "Quotations" },
+            { href: "/billing/customers", label: "Customers" },
+            { href: "/billing/items", label: "Items" },
+            { href: "/billing/settings", label: "Business details" },
+          ],
+        }]
+      : []),
+    ...(s.appKeys.includes("payments")
+      ? [{
+          title: "Payments",
+          icon: "/icons/payments.svg",
+          items: [
+            { href: "/payments", label: "Collections" },
+            { href: "/payments/requests", label: "Payment requests" },
+          ],
+        }]
+      : []),
     {
       title: "Settings",
       items: [

@@ -137,8 +137,9 @@ async function signIn(page, email, pw) {
 
   // ── Login rate limit
   const rl = await (await browser.newContext()).newPage();
+  const lockEmail = `locked.${Date.now()}@example.com`;
   for (let i = 0; i < 9; i++) {
-    await rl.goto(B + '/login'); await rl.fill('#email', 'rahul@oneseven.local'); await rl.fill('#password', 'bad' + i);
+    await rl.goto(B + '/login'); await rl.fill('#email', lockEmail); await rl.fill('#password', 'bad' + i);
     await rl.click('form button:has-text("Sign in")'); await rl.locator('p[role=alert]').waitFor();
   }
   await rl.getByText(/Too many attempts/).waitFor({ timeout: 5000 });
