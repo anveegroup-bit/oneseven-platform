@@ -1,0 +1,241 @@
+// oneSEVEN platform schema.
+// Every tenant-owned row carries organizationId; queries must always filter by it
+// (see src/lib/auth.ts -> requireSession()).
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ───────────────────────────── Core ─────────────────────────────
+
+enum Role {
+  OWNER
+  ADMIN
+  MANAGER
+  AGENT
+  VIEWER
+}
+
+model Organization {
+  id            String         @id @default(cuid())
+  name          String
+  city          String?
+  gstin         String?
+  createdAt     DateTime       @default(now())
+  memberships   Membership[]
+  subscriptions Subscription[]
+  auditLogs     AuditLog[]
+
+  // Capital
+  lenders  Lender[]
+  partners Partner[]
+  leads    Lead[]
+}
+
+model User {
+  id           String       @id @default(cuid())
+  name         String
+  email        String       @unique
+  phone        String?
+  passwordHash String
+  createdAt    DateTime     @default(now())
+  memberships  Membership[]
+  sessions     Session[]
+
+  assignedLeads Lead[]         @relation("LeadAssignee")
+  activities    LeadActivity[]
+}
+
+model Membership {
+  id             String       @id @default(cuid())
+  userId         String
+  organizationId String
+  role           Role         @default(AGENT)
+  createdAt      DateTime     @default(now())
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, organizationId])
+}
+
+model Session {
+  id             String   @id // sha256 of the cookie token
+  userId         String
+  organizationId String
+  expiresAt      DateTime
+  createdAt      DateTime @default(now())
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+enum Plan {
+  STARTER
+  PROFESSIONAL
+  ENTERPRISE
+}
+
+enum SubscriptionStatus {
+  TRIAL
+  ACTIVE
+  CANCELLED
+}
+
+model Subscription {
+  id             String             @id @default(cuid())
+  organizationId String
+  appKey         String // e.g. "capital", "my-school" (see src/lib/apps.ts)
+  plan           Plan               @default(STARTER)
+  status         SubscriptionStatus @default(TRIAL)
+  startedAt      DateTime           @default(now())
+  organization   Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, appKey])
+}
+
+model AuditLog {
+  id             String       @id @default(cuid())
+  organizationId String
+  userId         String?
+  action         String // e.g. "lead.create", "lead.stage"
+  entity         String
+  entityId       String?
+  detail         Json?
+  createdAt      DateTime     @default(now())
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, createdAt])
+}
+
+// ──────────────────────────── Capital ───────────────────────────
+
+enum LenderType {
+  BANK
+  NBFC
+  FINTECH
+  HFC
+}
+
+model Lender {
+  id             String       @id @default(cuid())
+  organizationId String
+  name           String
+  type           LenderType   @default(NBFC)
+  products       LoanType[]
+  payoutPercent  Decimal      @default(0) @db.Decimal(5, 2) // commission paid by lender on disbursal
+  contactName    String?
+  contactPhone   String?
+  contactEmail   String?
+  active         Boolean      @default(true)
+  createdAt      DateTime     @default(now())
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  leads          Lead[]
+
+  @@index([organizationId])
+}
+
+model Partner {
+  id             String       @id @default(cuid())
+  organizationId String
+  name           String // sub-DSA / connector / referral partner
+  phone          String?
+  email          String?
+  city           String?
+  payoutPercent  Decimal      @default(0) @db.Decimal(5, 2) // share of commission passed on
+  active         Boolean      @default(true)
+  createdAt      DateTime     @default(now())
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  leads          Lead[]
+
+  @@index([organizationId])
+}
+
+enum LoanType {
+  BUSINESS
+  PERSONAL
+  HOME
+  LAP
+  VEHICLE
+  GOLD
+  EDUCATION
+  WORKING_CAPITAL
+}
+
+enum LeadStage {
+  NEW
+  CONTACTED
+  DOCS_PENDING
+  LOGGED_IN
+  SANCTIONED
+  DISBURSED
+  REJECTED
+}
+
+model Lead {
+  id              String         @id @default(cuid())
+  organizationId  String
+  applicantName   String
+  phone           String
+  email           String?
+  city            String?
+  businessName    String?
+  loanType        LoanType       @default(BUSINESS)
+  amountRequested Decimal        @db.Decimal(14, 2)
+  monthlyIncome   Decimal?       @db.Decimal(14, 2)
+  stage           LeadStage      @default(NEW)
+  source          String?        // website, partner, walk-in, campaign
+  lenderId        String?
+  partnerId       String?
+  assignedToId    String?
+  sanctionedAmount Decimal?      @db.Decimal(14, 2)
+  disbursedAmount  Decimal?      @db.Decimal(14, 2)
+  disbursedAt      DateTime?
+  rejectionReason  String?
+  nextFollowUpAt   DateTime?
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+  organization     Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  lender           Lender?       @relation(fields: [lenderId], references: [id], onDelete: SetNull)
+  partner          Partner?      @relation(fields: [partnerId], references: [id], onDelete: SetNull)
+  assignedTo       User?         @relation("LeadAssignee", fields: [assignedToId], references: [id], onDelete: SetNull)
+  activities       LeadActivity[]
+  documents        LeadDocument[]
+
+  @@index([organizationId, stage])
+  @@index([organizationId, createdAt])
+}
+
+model LeadActivity {
+  id        String   @id @default(cuid())
+  leadId    String
+  userId    String?
+  kind      String // note | stage | call | assign
+  text      String
+  createdAt DateTime @default(now())
+  lead      Lead     @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([leadId, createdAt])
+}
+
+enum DocStatus {
+  PENDING
+  RECEIVED
+  VERIFIED
+}
+
+model LeadDocument {
+  id        String    @id @default(cuid())
+  leadId    String
+  kind      String // pan, aadhaar, bank_statement, itr, gst_returns, ...
+  status    DocStatus @default(PENDING)
+  updatedAt DateTime  @updatedAt
+  lead      Lead      @relation(fields: [leadId], references: [id], onDelete: Cascade)
+
+  @@unique([leadId, kind])
+}
