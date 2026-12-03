@@ -19,7 +19,21 @@ Every merge to `main` redeploys automatically.
 
 **Custom domain (optional):** in the service, **Settings → Custom Domains**, add e.g. `test.oneseventech.in`, create the CNAME record Render shows at your DNS provider, then set `APP_URL=https://test.oneseventech.in`.
 
-## Option B – Any Linux server with Docker (e.g. AWS Lightsail Mumbai)
+## Option B – Vercel
+
+Vercel runs only a build, so `npm run vercel-build` (used automatically by Vercel) applies the database migrations and, if `SEED_DEMO=1`, loads the demo data once before building.
+
+1. In the Vercel project, open **Storage** and connect a **Postgres** database (e.g. Neon). Vercel adds the database address as an environment variable; make sure one named `DATABASE_URL` exists (Settings → Environment Variables). If the database added `POSTGRES_PRISMA_URL` instead, create `DATABASE_URL` with the same value.
+2. Add `SEED_DEMO` = `1` to load the demo logins, and `APP_URL` = your address (e.g. `https://oneseven-platform.vercel.app`).
+3. **Redeploy** (Deployments → ⋯ → Redeploy). The build log should show "All migrations have been successfully applied" and "Seeded demo organisation".
+4. Sign in with `demo@oneseven.local` / `demo12345` and change the password.
+
+Limits on Vercel:
+- **Uploaded documents are not kept.** Vercel's file system is temporary, so Capital document uploads need S3-compatible storage before they can be used on Vercel.
+- **Login rate limits are counted per server instance**, not across all of them.
+- **Emails aren't sent until `SMTP_URL` is set.** Until then, reset links and sign-in codes appear in the Vercel function logs (Deployments → the deployment → Logs).
+
+## Option C – Any Linux server with Docker (e.g. AWS Lightsail Mumbai)
 
 ```bash
 docker build -t oneseven .
