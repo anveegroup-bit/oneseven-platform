@@ -12,7 +12,9 @@
     "db:seed": "tsx prisma/seed.ts",
     "typecheck": "tsc --noEmit",
     "test:e2e": "node tests/e2e.js && node tests/e2e-features.js",
-    "start:prod": "sh scripts/start-prod.sh"
+    "start:prod": "sh scripts/start-prod.sh",
+    "postinstall": "prisma generate",
+    "vercel-build": "sh scripts/vercel-build.sh"
   },
   "dependencies": {
     "@prisma/client": "^6.19.3",
